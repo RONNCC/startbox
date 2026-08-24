@@ -23,7 +23,6 @@ brew install f2
 ### delta = diff /w syntax-aware diffs + colors
 ### duf = du + colors, organization, human readable
 ### broot = tree /w better organization 
-### fd = high performance find /w easier syntax
 ### ripgrep = high performance + parallel grep
 ### mcfly = better ctrl-r bash history
 ### tldr = actually readable man pages
@@ -37,7 +36,10 @@ brew install f2
 ### gping = like ping with graphs
 ### font-hack-nerd-font = more glyphs for fonts. 
 ### gh = for the github cli
-brew install bat exa git-delta duf broot fd ripgrep tldr bottom hyperfine gping httpie dog zoxide gping brew choose-rust mcfly font-hack-nerd-font gh
+brew install bat exa git-delta duf broot ripgrep tldr bottom hyperfine gping httpie dog zoxide gping brew choose-rust mcfly font-hack-nerd-font gh
+
+### fd = high performance find /w easier syntax
+brew install fd
 
 ## Asitop - great dashboard for apple silicon; shows CPU, GPU, ANE, memory bandwidth in 1 view.
 brew install asitop
