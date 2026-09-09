@@ -86,8 +86,11 @@ brew install orbstack
 brew install --cask wireshark # the cli + gui
 brew install --cask wireshark-chmodbpf # and additional capture interfaces
 
-# Install iterm2
-brew install --cask iterm2
+# [deprecated] Install iterm2 
+# brew install --cask iterm2
+
+# use ghostty instead of iterm2 ... supports image movement/etc better also
+brew install --cask ghostty
 
 # Install jq and fx for json editing (fx is like interactive jq), gron makes json grep-able
 brew install jq fx gron
