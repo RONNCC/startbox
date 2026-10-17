@@ -111,9 +111,14 @@ fi
 # make sure the herdr binary is on PATH (the prebuilt installer drops it in ~/.local/bin)
 export PATH="$HOME/.local/bin:$PATH"
 
+# omp (oh-my-pi) coding agent - https://omp.sh ; --binary avoids requiring bun >= 1.3.14
+curl -fsSL https://omp.sh/install | sh -s -- --binary
+
 # wire herdr into the coding agents you actually use (add more: herdr integration install <agent>)
-herdr integration install opencode
-herdr integration install pi # oh-my-pi ("omp")
+# these need the agent's config dir to already exist
+mkdir -p "$HOME/.config/opencode" "$HOME/.omp/agent/extensions"
+herdr integration install opencode || true
+herdr integration install omp || true
 
 # OmniSearch - search workspaces, panes, and archived agent conversations (bound to cmd+o)
 herdr plugin install RONNCC/herdr-omnisearch --yes
