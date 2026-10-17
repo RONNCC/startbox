@@ -108,8 +108,15 @@ else
   curl -fsSL https://herdr.dev/install.sh | sh
 fi
 
+# make sure the herdr binary is on PATH (the prebuilt installer drops it in ~/.local/bin)
+export PATH="$HOME/.local/bin:$PATH"
+
 # wire herdr into the coding agents you actually use (add more: herdr integration install <agent>)
 herdr integration install opencode
+herdr integration install pi # oh-my-pi ("omp")
+
+# OmniSearch - search workspaces, panes, and archived agent conversations (bound to cmd+o)
+herdr plugin install RONNCC/herdr-omnisearch --yes
 
 # Install jq and fx for json editing (fx is like interactive jq), gron makes json grep-able
 brew install jq fx gron
