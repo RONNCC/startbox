@@ -92,6 +92,25 @@ brew install --cask wireshark-chmodbpf # and additional capture interfaces
 # use ghostty instead of iterm2 ... supports image movement/etc better also
 brew install --cask ghostty
 
+# herdr - terminal workspace manager for AI coding agents (like tmux for coding agents)
+# runs inside whatever terminal you already use (ghostty, tmux, kitty, wezterm, ...)
+# https://herdr.dev
+#
+# brew builds herdr's deps (cmake/llvm/rust) from source when the Apple Command Line
+# Tools are too old, which is slow and error-prone; use the prebuilt installer then.
+HERDR_MIN_CLT="16.2" # min Command Line Tools version brew needs to build herdr from source
+clt_version="$(pkgutil --pkg-info=com.apple.pkg.CLTools_Executables 2>/dev/null | awk '/^version:/{print $2}')"
+clt_major_minor="$(printf '%s' "$clt_version" | awk -F. 'NF{print $1"."$2}')"
+if [ -n "$clt_major_minor" ] && [ "$(printf '%s\n%s\n' "$HERDR_MIN_CLT" "$clt_major_minor" | sort -V | head -n1)" = "$HERDR_MIN_CLT" ]; then
+  brew install herdr
+else
+  echo "Command Line Tools (${clt_version:-none}) is older than ${HERDR_MIN_CLT}; installing herdr via its prebuilt installer"
+  curl -fsSL https://herdr.dev/install.sh | sh
+fi
+
+# wire herdr into the coding agents you actually use (add more: herdr integration install <agent>)
+herdr integration install opencode
+
 # Install jq and fx for json editing (fx is like interactive jq), gron makes json grep-able
 brew install jq fx gron
 
