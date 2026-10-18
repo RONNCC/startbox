@@ -123,6 +123,30 @@ herdr integration install omp || true
 # OmniSearch - search workspaces, panes, and archived agent conversations (bound to cmd+o)
 herdr plugin install RONNCC/herdr-omnisearch --yes
 
+# enable OmniSearch archive search: index agent conversations (codex/claude/opencode/omp)
+OMNISEARCH_CONFIG_DIR="$(herdr plugin config-dir herdr.omnisearch)"
+if [ ! -f "$OMNISEARCH_CONFIG_DIR/config.ini" ]; then
+  printf '[archive]\nenabled = true\n' > "$OMNISEARCH_CONFIG_DIR/config.ini"
+fi
+
+# OmniSearch keybindings for the herdr TUI (README-recommended; only if unset)
+if [ ! -f "$HOME/.config/herdr/config.toml" ]; then
+  mkdir -p "$HOME/.config/herdr"
+  cat > "$HOME/.config/herdr/config.toml" <<'EOF'
+[[keys.command]]
+key = "cmd+o"
+type = "plugin_action"
+command = "herdr.omnisearch.open-live"
+description = "OmniSearch"
+
+[[keys.command]]
+key = "cmd+shift+o"
+type = "plugin_action"
+command = "herdr.omnisearch.open-archive"
+description = "ArchiveSearch"
+EOF
+fi
+
 # Install jq and fx for json editing (fx is like interactive jq), gron makes json grep-able
 brew install jq fx gron
 
