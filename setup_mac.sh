@@ -178,6 +178,26 @@ brew install uv
 #    this is good for really long/wide log files where you can search and tail them.
 uv tool install toolong
 
+# Plague browser router (Lightpanda/Patchright/Cloak/Chrome) - https://github.com/weaion-labs/plague
+#    replaces the Obscura MCP server; exposes fetch/read/act/snapshot tools to omp over stdio.
+uv tool install --python 3.12 "plague-browser[stealth] @ git+https://github.com/weaion-labs/plague"
+PLAGUE_PY="$(uv tool dir)/plague-browser/bin/python"
+plague doctor --install        # Lightpanda nightly -> ~/.cache/plague/bin
+"$PLAGUE_PY" -m playwright install chromium
+"$PLAGUE_PY" -m patchright install chromium
+
+# register Plague as an omp MCP server (idempotent; drops the old obscura entry)
+mkdir -p "$HOME/.omp/agent"
+"$PLAGUE_PY" - <<'EOF'
+import json, os, sys
+p = os.path.expanduser("~/.omp/agent/mcp.json")
+cfg = json.load(open(p)) if os.path.exists(p) else {}
+servers = cfg.setdefault("mcpServers", {})
+servers.pop("obscura", None)
+servers["plague"] = {"command": sys.executable, "args": ["-m", "plague.mcp_server"]}
+json.dump(cfg, open(p, "w"), indent=2)
+EOF
+
 # use repomix instead of onefilellm since the latter is not well suited as a on-the-fly util.
 # repomix packs repo into an xml you can give to an llm.
 brew install repomix
