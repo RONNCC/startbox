@@ -56,10 +56,10 @@ brew install rga
 ## Another guide for powerpack zsh installation
 # https://github.com/magicdude4eva/iterm-oh-my-zsh-powerlevel10k?tab=readme-ov-file
 
-# Install Rust (and Cargo)
-brew install rustup
-### this downloads + installs a bunch 
-rustup-init --profile default -y 
+# Install Rust (and Cargo) with the official rustup installer only. Do NOT
+# `brew install rust`/`rustup`: a Homebrew cargo on PATH ignores
+# rust-toolchain.toml pins and breaks nightly-only builds (e.g. omp natives).
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile default
 . "$HOME/.cargo/env" # now reload the cargo path
 
 # Install a ripgrep output-compatible string replace (because sed is a headache sometimes)
@@ -171,15 +171,12 @@ brew unlink parallel
 brew link --overwrite parallel
 
 
-# Install pipx for installing python "apps"
-# UV is the fastest python package manager (faster than poetry/pip).
-brew install pipx uv
-pipx ensurepath
-
+# uv manages python versions, venvs and python CLI "apps" (replaces pipx/pipenv/pyenv).
+brew install uv
 
 # Install "toolong" terminal log viewer (https://github.com/Textualize/toolong)
 #    this is good for really long/wide log files where you can search and tail them.
-pipx install toolong
+uv tool install toolong
 
 # use repomix instead of onefilellm since the latter is not well suited as a on-the-fly util.
 # repomix packs repo into an xml you can give to an llm.
@@ -220,10 +217,8 @@ brew install wget watch automake iproute2mac bash-completion docker-clean git pe
 brew install htop nvtop
 
 # Install git LFS
-# Pipenv is yarn for python (optional)
-# node = for npm/etc
 # esbuild = fast builder for the js ecosystem
-brew install git-lfs pipenv esbuild
+brew install git-lfs esbuild
 
 # install handbrake for video converting (mov->mp4)
 # https://handbrake.fr/
@@ -281,14 +276,17 @@ curl -o ~/.git-fixlast.sh https://raw.githubusercontent.com/RONNCC/startbox/mast
 git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 
 # SpyQL is used for data slicing with a SQL/Python mishmash dialect
-pip install spyql orjson
+uv tool install spyql --with orjson
 
 ###
 # Install npm and my onetab syncer because chrome leveldb writes corrupt data, hangs, and then I lose data
 ###
-# install npm / volta
-brew install volta
-node -v || volta install node
+# Node via fnm (fast nvm replacement; auto-switches on cd via .nvmrc/.node-version).
+# Corepack provides yarn/pnpm per project, so no global yarn.
+brew install fnm
+grep -q 'fnm env' ~/.zshrc || echo 'eval "$(fnm env --use-on-cd --version-file-strategy=recursive --corepack-enabled --shell zsh)"' >> ~/.zshrc
+eval "$(fnm env --shell bash)"
+fnm install --lts && fnm default lts-latest
 npm install -g @ronncc/onetab-syncer
 # Now run it automatically via crontab
-crontab -l | { cat; echo $'00 15 * * 1,3,5 osascript -e \'quit app "Chrome"\'; /Users/rghose/.volta/bin/onetab-syncer sync && ( "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"  --restore-last-session > /dev/null &);' ; } | crontab -
+crontab -l | { cat; echo $'00 15 * * 1,3,5 osascript -e \'quit app "Chrome"\'; /opt/homebrew/bin/fnm exec --using=default onetab-syncer sync && ( "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"  --restore-last-session > /dev/null &);' ; } | crontab -
