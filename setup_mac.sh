@@ -301,12 +301,26 @@ uv tool install spyql --with orjson
 ###
 # Install npm and my onetab syncer because chrome leveldb writes corrupt data, hangs, and then I lose data
 ###
-# Node via fnm (fast nvm replacement; auto-switches on cd via .nvmrc/.node-version).
-# Corepack provides yarn/pnpm per project, so no global yarn.
-brew install fnm
-grep -q 'fnm env' ~/.zshrc || echo 'eval "$(fnm env --use-on-cd --version-file-strategy=recursive --corepack-enabled --shell zsh)"' >> ~/.zshrc
-eval "$(fnm env --shell bash)"
-fnm install --lts && fnm default lts-latest
+# One toolchain manager: mise (official binary, not brew; macOS 14 is brew Tier 3 and brew maven/gradle pull a second JDK).
+# Do NOT brew install node, pnpm, fnm, bun, maven, gradle, openjdk or temurin.
+[ -x ~/.local/bin/mise ] || curl -fsSL https://mise.run | sh
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+for t in node java bun; do mise settings add idiomatic_version_file_enable_tools "$t"; done
+mise use -g --pin node@24 pnpm@10 java@temurin-21 maven@3 bun@1.4.5 npm:@anthropic-ai/claude-code npm:neonctl npm:repomix
+grep -q 'mise activate zsh --shims' ~/.zprofile 2>/dev/null || cat >> ~/.zprofile <<'EOF'
+eval "$($HOME/.local/bin/mise activate zsh --shims)"
+export JAVA_HOME="$($HOME/.local/bin/mise where java)"
+EOF
+# shellcheck disable=SC2016
+grep -q 'mise/shims' ~/.zshenv 2>/dev/null || echo 'export PATH="$HOME/.local/share/mise/shims:$PATH"' >> ~/.zshenv
+# Must come after any path=( ... ) rebuild in ~/.zshrc
+# shellcheck disable=SC2016
+grep -q 'mise activate zsh)' ~/.zshrc 2>/dev/null || echo 'eval "$($HOME/.local/bin/mise activate zsh)"' >> ~/.zshrc
+# Optional: register the JDK with /usr/libexec/java_home (needs sudo)
+if [ "${MISE_JAVA_HOME_REGISTER:-0}" = 1 ]; then
+  sudo mkdir -p /Library/Java/JavaVirtualMachines/mise-java.jdk
+  sudo ln -sfn "$(mise where java)/Contents" /Library/Java/JavaVirtualMachines/mise-java.jdk/Contents
+fi
 npm install -g @ronncc/onetab-syncer
 # Now run it automatically via crontab
-crontab -l | { cat; echo $'00 15 * * 1,3,5 osascript -e \'quit app "Chrome"\'; /opt/homebrew/bin/fnm exec --using=default onetab-syncer sync && ( "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"  --restore-last-session > /dev/null &);' ; } | crontab -
+crontab -l | { cat; echo $'00 15 * * 1,3,5 osascript -e \'quit app "Chrome"\'; $HOME/.local/share/mise/shims/onetab-syncer sync && ( "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"  --restore-last-session > /dev/null &);' ; } | crontab -
