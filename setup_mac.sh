@@ -309,10 +309,15 @@ for t in node java bun; do mise settings add idiomatic_version_file_enable_tools
 mise use -g --pin node@24 pnpm@10 java@temurin-21 maven@3 bun@1.4.5 npm:@anthropic-ai/claude-code npm:neonctl npm:repomix
 grep -q 'mise activate zsh --shims' ~/.zprofile 2>/dev/null || cat >> ~/.zprofile <<'EOF'
 eval "$($HOME/.local/bin/mise activate zsh --shims)"
-export JAVA_HOME="$($HOME/.local/bin/mise where java)"
+export JAVA_HOME="$HOME/.local/share/mise/installs/java/temurin-21"
 EOF
 # shellcheck disable=SC2016
 grep -q 'mise/shims' ~/.zshenv 2>/dev/null || echo 'export PATH="$HOME/.local/share/mise/shims:$PATH"' >> ~/.zshenv
+# temurin-21 is a stable symlink mise maintains; zshenv gives non-login `zsh -c` a JAVA_HOME
+# shellcheck disable=SC2016
+grep -q 'JAVA_HOME' ~/.zshenv 2>/dev/null || echo 'export JAVA_HOME="$HOME/.local/share/mise/installs/java/temurin-21"' >> ~/.zshenv
+# mise does not run npm postinstall scripts; claude-code needs its install.cjs to fetch the native binary (safe to rerun)
+node "$(mise where npm:@anthropic-ai/claude-code)/node_modules/@anthropic-ai/claude-code/install.cjs"
 # Must come after any path=( ... ) rebuild in ~/.zshrc
 # shellcheck disable=SC2016
 grep -q 'mise activate zsh)' ~/.zshrc 2>/dev/null || echo 'eval "$($HOME/.local/bin/mise activate zsh)"' >> ~/.zshrc
