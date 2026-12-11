@@ -306,6 +306,7 @@ uv tool install spyql --with orjson
 [ -x ~/.local/bin/mise ] || curl -fsSL https://mise.run | sh
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 for t in node java bun; do mise settings add idiomatic_version_file_enable_tools "$t"; done
+mise settings set not_found_auto_install false
 mise use -g --pin node@24 pnpm@10 java@temurin-21 maven@3 bun@1.4.5 npm:@anthropic-ai/claude-code npm:neonctl npm:repomix
 grep -q 'mise activate zsh --shims' ~/.zprofile 2>/dev/null || cat >> ~/.zprofile <<'EOF'
 eval "$($HOME/.local/bin/mise activate zsh --shims)"
@@ -321,10 +322,14 @@ node "$(mise where npm:@anthropic-ai/claude-code)/node_modules/@anthropic-ai/cla
 # Must come after any path=( ... ) rebuild in ~/.zshrc
 # shellcheck disable=SC2016
 grep -q 'mise activate zsh)' ~/.zshrc 2>/dev/null || echo 'eval "$($HOME/.local/bin/mise activate zsh)"' >> ~/.zshrc
+# Gradle must use the mise JDK, not download its own
+mkdir -p ~/.gradle
+grep -qs '^org.gradle.java.installations.auto-download=' ~/.gradle/gradle.properties || echo 'org.gradle.java.installations.auto-download=false' >> ~/.gradle/gradle.properties
 # Optional: register the JDK with /usr/libexec/java_home (needs sudo)
 if [ "${MISE_JAVA_HOME_REGISTER:-0}" = 1 ]; then
-  sudo mkdir -p /Library/Java/JavaVirtualMachines/mise-java.jdk
-  sudo ln -sfn "$(mise where java)/Contents" /Library/Java/JavaVirtualMachines/mise-java.jdk/Contents
+  # stable temurin-21 symlink, so it survives JDK patch upgrades
+  sudo mkdir -p /Library/Java/JavaVirtualMachines/mise-temurin-21.jdk
+  sudo ln -sfn "$HOME/.local/share/mise/installs/java/temurin-21/Contents" /Library/Java/JavaVirtualMachines/mise-temurin-21.jdk/Contents
 fi
 npm install -g @ronncc/onetab-syncer
 # Now run it automatically via crontab
