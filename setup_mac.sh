@@ -319,8 +319,10 @@ grep -q 'mise/shims' ~/.zshenv 2>/dev/null || echo 'export PATH="$HOME/.local/sh
 # temurin-21 is a stable symlink mise maintains; zshenv gives non-login `zsh -c` a JAVA_HOME
 # shellcheck disable=SC2016
 grep -q 'JAVA_HOME' ~/.zshenv 2>/dev/null || echo 'export JAVA_HOME="$HOME/.local/share/mise/installs/java/temurin-21"' >> ~/.zshenv
-# mise does not run npm postinstall scripts; claude-code needs its install.cjs to fetch the native binary (safe to rerun)
-node "$(mise where npm:@anthropic-ai/claude-code)/node_modules/@anthropic-ai/claude-code/install.cjs"
+# mise skips npm postinstall; this hook runs claude-code's install.cjs on every install/repair
+# shellcheck disable=SC2016
+mise config set -f ~/.config/mise/config.toml 'tools."npm:@anthropic-ai/claude-code".postinstall' 'node "$MISE_TOOL_INSTALL_PATH/node_modules/@anthropic-ai/claude-code/install.cjs"'
+mise install --force npm:@anthropic-ai/claude-code  # reinstall so the hook runs for the first install
 # Must come after any path=( ... ) rebuild in ~/.zshrc
 # shellcheck disable=SC2016
 grep -q 'mise activate zsh)' ~/.zshrc 2>/dev/null || echo 'eval "$($HOME/.local/bin/mise activate zsh)"' >> ~/.zshrc
