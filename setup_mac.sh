@@ -173,6 +173,8 @@ brew link --overwrite parallel
 
 # uv manages python versions, venvs and python CLI "apps" (replaces pipx/pipenv/pyenv).
 brew install uv
+# zshrc loads ~/.zfunc via fpath instead of running an eval at every shell startup.
+mkdir -p "$HOME/.zfunc" && uv generate-shell-completion zsh > "$HOME/.zfunc/_uv"
 
 # Install "toolong" terminal log viewer (https://github.com/Textualize/toolong)
 #    this is good for really long/wide log files where you can search and tail them.
